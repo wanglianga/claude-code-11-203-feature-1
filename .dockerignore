@@ -1,0 +1,7 @@
+node_modules/
+dist/
+verify-out/
+.git/
+*.log
+npm-debug.log*
+.DS_Store

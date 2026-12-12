@@ -1,0 +1,9 @@
+services:
+  thermal-review:
+    build: .
+    image: cold-store-thermal-review-203:latest
+    container_name: cold-store-thermal-review-203
+    # 宿主机 8080 -> 容器 80；浏览器访问 http://localhost:8080/
+    ports:
+      - "8080:80"
+    restart: unless-stopped

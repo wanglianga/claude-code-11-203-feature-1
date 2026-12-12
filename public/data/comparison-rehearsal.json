@@ -1,0 +1,146 @@
+{
+  "windows": {
+    "left": [
+      24,
+      12,
+      96,
+      64
+    ],
+    "seam": [
+      70,
+      24,
+      96,
+      64
+    ]
+  },
+  "windowTitles": {
+    "left": "左上",
+    "seam": "上部接缝"
+  },
+  "rapidIntervalMs": 160,
+  "states": [
+    {
+      "window": "left",
+      "range": [
+        40,
+        80
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        40,
+        100
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        50,
+        75
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        40,
+        100
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        50,
+        75
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        40,
+        100
+      ]
+    },
+    {
+      "window": "seam",
+      "range": [
+        40,
+        100
+      ]
+    },
+    {
+      "window": "seam",
+      "range": [
+        50,
+        75
+      ]
+    },
+    {
+      "window": "seam",
+      "range": [
+        40,
+        100
+      ]
+    },
+    {
+      "window": "seam",
+      "range": [
+        50,
+        75
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        40,
+        100
+      ]
+    },
+    {
+      "window": "left",
+      "range": [
+        50,
+        75
+      ]
+    }
+  ],
+  "rapidProbes": [
+    {
+      "stateIndex": 7,
+      "side": "after",
+      "point": [
+        105,
+        42
+      ]
+    },
+    {
+      "stateIndex": 10,
+      "side": "after",
+      "point": [
+        48,
+        40
+      ]
+    }
+  ],
+  "finalProbes": [
+    {
+      "window": "left",
+      "point": [
+        69,
+        60
+      ]
+    },
+    {
+      "window": "seam",
+      "point": [
+        105,
+        42
+      ],
+      "save": true,
+      "range": [
+        50,
+        75
+      ]
+    }
+  ]
+}
