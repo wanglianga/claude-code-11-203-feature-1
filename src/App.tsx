@@ -24,6 +24,8 @@ import {
 } from './thermal/model';
 import { loadThermalData, type ThermalData, type PhotoSide } from './thermal/data';
 import { createPairRenderer, type PairRendererLike } from './thermal/renderer';
+import RegionReview from './thermal/RegionReview';
+import { RegionAnalyzer } from './thermal/regions';
 import {
   loadRecords,
   appendRecord,
@@ -101,6 +103,14 @@ export default function App() {
   const [legacyLine, setLegacyLine] = useState<string>(() => loadLegacyLine());
   const [savedId, setSavedId] = useState<string | null>(null);
   const [meter, setMeter] = useState<PairRendererLike['meter'] | null>(null);
+  // 根入口按随题 .env 的 VITE_THERMAL_CASE 选定（fixture 的 .env 为 1 = 温区复核）。
+  // 维修前后对照保留为并列标签（#compare 亦可直达），其 DOM 契约原样保留。
+  const [mode, setMode] = useState<'compare' | 'region'>(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#compare') return 'compare';
+    return import.meta.env.VITE_THERMAL_CASE === '0' ? 'compare' : 'region';
+  });
+  const [regionAnalyzer, setRegionAnalyzer] = useState<RegionAnalyzer | null>(null);
+  const [dataReadyAt, setDataReadyAt] = useState<number | null>(null);
 
   const beforeCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const afterCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -137,6 +147,9 @@ export default function App() {
         const renderer = createPairRenderer(beforeCanvasRef.current, afterCanvasRef.current, data);
         rendererRef.current = renderer;
         setMeter({ ...renderer.meter });
+        // 同一份维修前原始阵列上建立温区分析器（每区只在首次使用时提取一次读数）。
+        setRegionAnalyzer(new RegionAnalyzer(data.before));
+        setDataReadyAt(performance.now());
         setPhase('ready');
       })
       .catch((err: unknown) => {
@@ -379,6 +392,11 @@ export default function App() {
   const viewIndex = Math.max(0, WINDOWS.findIndex((w) => w.key === sel.win));
   const canSave = !!result?.comparable && result.pairKey === selectionKey(sel);
   const marker = result && result.win.key === sel.win ? result : null;
+  const setModeWithRefresh = useCallback((next: 'compare' | 'region') => {
+    setMode(next);
+    // 切回对照时按当前选择重画一次，保证两张图仍是同一次选择。
+    if (next === 'compare') setSel((s) => ({ ...s }));
+  }, []);
 
   const markerStyle = marker
     ? {
@@ -397,16 +415,48 @@ export default function App() {
       data-ready={phase === 'ready' ? 'true' : 'false'}
       data-selection-key={selectionKey(sel)}
       data-rendered-key={renderedKeyRef.current}
+      data-app-mode={mode}
+      data-data-ready-at={dataReadyAt ?? ''}
     >
       <header className="page-head">
-        <h1>冷库门封热像复核 · 维修前 / 维修后</h1>
-        <p className="subtitle">
-          两份合成热像各 240×144 格，读数单位为 0.1℃（整数为十分之一摄氏度，−32768 为无效格）。
-          维修后原图相对维修前向右偏 4 格，已统一按<strong>维修前图纸坐标</strong>对齐出画；
-          两图始终共用同一 96×64 观察窗与同一温标，切换温标只改变颜色。
-        </p>
+        <h1>冷库门封热像复核</h1>
+        <div className="mode-tabs" role="tablist" aria-label="复核入口">
+          <button
+            type="button"
+            id="tab-compare"
+            role="tab"
+            aria-selected={mode === 'compare'}
+            className={`mode-tab ${mode === 'compare' ? 'is-active' : ''}`}
+            onClick={() => setModeWithRefresh('compare')}
+          >
+            维修前后对照
+          </button>
+          <button
+            type="button"
+            id="tab-region"
+            role="tab"
+            aria-selected={mode === 'region'}
+            className={`mode-tab ${mode === 'region' ? 'is-active' : ''}`}
+            onClick={() => setModeWithRefresh('region')}
+          >
+            温区复核
+          </button>
+        </div>
+        {mode === 'compare' ? (
+          <p className="subtitle">
+            两份合成热像各 240×144 格，读数单位为 0.1℃（整数为十分之一摄氏度，−32768 为无效格）。
+            维修后原图相对维修前向右偏 4 格，已统一按<strong>维修前图纸坐标</strong>对齐出画；
+            两图始终共用同一 96×64 观察窗与同一温标，切换温标只改变颜色。
+          </p>
+        ) : (
+          <p className="subtitle">
+            维修前原图坐标与样本十分之一摄氏度单位不变。判读线可取 65–85 的任意整数，只在所选检查区内把
+            有效且达到判读线的格子按上下左右相邻分组；反光带排除时带内格子不参与分组、底图照常保留原始读数。
+          </p>
+        )}
       </header>
 
+      <div id="compare-view" className="compare-view" hidden={mode !== 'compare'} aria-hidden={mode !== 'compare'}>
       <nav className="toolbar" aria-label="复核选择">
         <label className="control">
           <span>观察窗（按维修前图纸）</span>
@@ -474,7 +524,7 @@ export default function App() {
           </figcaption>
           <div className="canvas-wrap">
             <canvas
-              id="image"
+              id={mode === 'compare' ? 'image' : 'compare-image'}
               className="thermal"
               ref={beforeCanvasRef}
               onClick={(e) => handleCanvasClick(e, 'before')}
@@ -636,10 +686,29 @@ export default function App() {
             : '绘图资源计量初始化中…'}
         </output>
       </section>
+      </div>
+
+      {regionAnalyzer ? (
+        <div
+          id="region-host"
+          className="region-host"
+          hidden={mode !== 'region'}
+          aria-hidden={mode !== 'region'}
+        >
+          <RegionReview
+            active={mode === 'region'}
+            analyzer={regionAnalyzer}
+            source={dataRef.current?.before ?? null}
+            activeCanvasId="image"
+            onMode={setModeWithRefresh}
+          />
+        </div>
+      ) : null}
 
       <footer className="page-foot">
         固定核对点：左上 (48,40)、左上反光缺测 (69,60)、上部接缝 (105,42)；操作序列见
-        <code> data/comparison-rehearsal.json</code>。本应用为纯本地前端，无登录账号与网络服务。
+        <code> data/comparison-rehearsal.json</code>。温区复核的检查区、反光带与操作顺序见
+        <code> data/region-review.json</code>。本应用为纯本地前端，无登录账号与网络服务。
       </footer>
     </main>
   );

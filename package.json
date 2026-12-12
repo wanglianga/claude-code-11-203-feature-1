@@ -3,13 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "冷库门封维修前后热像复核（203 主任务：240x144 双图、4 格右偏对齐、同窗同尺、连续温标复核）",
+  "description": "冷库门封维修前后热像复核（203 主任务）+ 温区复核入口（203-1：检查区/判读线 65–85/反光带纳入排除、4 邻连通分组、清单整组高亮、可复用连通关系与资源时限）",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build --base ./ --target esnext",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
-    "verify": "node scripts/verify-acceptance.mjs --serve"
+    "verify": "bash scripts/verify.sh",
+    "verify:region": "node scripts/verify-region.mjs --serve",
+    "verify:region:rapid": "node scripts/verify-region-rapid.mjs --serve"
   },
   "dependencies": {
     "@vitejs/plugin-react": "4.4.1",

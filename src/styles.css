@@ -404,3 +404,258 @@ canvas.thermal {
     min-width: 140px;
   }
 }
+
+/* ───────── 203-1 温区复核 ───────── */
+.mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  margin: 0 0 8px;
+  border: 1px solid #c3d0d3;
+  border-radius: 8px;
+  background: #f3f7f7;
+}
+
+.mode-tab {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  border-radius: 6px;
+  color: #33505a;
+  cursor: pointer;
+}
+
+.mode-tab.is-active {
+  background: #0f6b7a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.region-review {
+  margin-top: 6px;
+}
+
+/* 温区复核是独立入口：打开时整页只显示温区复核，避免与对照入口的图并排挤在 900px 视口里。 */
+.region-review[data-active='true'],
+.region-host:not([hidden]) {
+  display: block;
+}
+
+.region-host[hidden] {
+  display: none !important;
+}
+
+.region-head h2 {
+  font-size: 19px;
+  margin: 4px 0 4px;
+}
+
+.region-sub {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #3c555d;
+  max-width: 1000px;
+}
+
+.checkbox-control .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 5px 8px;
+  border: 1px solid #9baeb1;
+  border-radius: 5px;
+  background: #f7fafa;
+  min-width: 168px;
+}
+
+.checkbox-control .switch input {
+  width: 16px;
+  height: 16px;
+  accent-color: #0f6b7a;
+}
+
+.region-body {
+  display: grid;
+  grid-template-columns: minmax(0, 500px) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 10px;
+}
+
+.region-shot {
+  max-width: 500px;
+  min-width: 0;
+}
+
+.region-canvas-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.region-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #26353b;
+}
+
+.region-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: manipulation;
+  background: transparent;
+}
+
+.region-readout {
+  display: block;
+  margin-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: #102a33;
+  background: #f2f7f7;
+  border: 1px solid #d3dee0;
+  border-radius: 6px;
+  padding: 6px 9px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.region-list-wrap {
+  min-width: 0;
+  max-width: 470px;
+  background: #fff;
+  border: 1px solid #c3d0d3;
+  border-radius: 8px;
+  padding: 8px 10px 10px;
+}
+
+.region-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.region-list-head h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.region-list-hint {
+  font-size: 11.5px;
+  color: #6b7f86;
+}
+
+.region-table-scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid #dbe4e5;
+  border-radius: 6px;
+}
+
+#regions {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#regions th:nth-child(1),
+#regions td:nth-child(1) {
+  width: 30px;
+}
+
+#regions th:nth-child(3),
+#regions td:nth-child(3) {
+  width: 34px;
+}
+
+#regions th,
+#regions td {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid #e7eeee;
+  white-space: nowrap;
+}
+
+#regions thead th {
+  position: sticky;
+  top: 0;
+  background: #eef4f4;
+  font-weight: 700;
+  color: #2b4a53;
+  z-index: 1;
+}
+
+#regions tbody tr {
+  cursor: pointer;
+}
+
+#regions tbody tr:hover {
+  background: #f2f8f8;
+}
+
+#regions tbody tr.is-selected {
+  background: #ffe6ed;
+  box-shadow: inset 3px 0 0 #ff2b5e;
+}
+
+#regions tbody tr:focus-visible {
+  outline: 2px solid #0f6b7a;
+  outline-offset: -2px;
+}
+
+#regions .col-index {
+  color: #0f6b7a;
+  font-weight: 700;
+}
+
+.region-selected-note {
+  margin: 8px 2px 0;
+  font-size: 12px;
+  color: #b01d44;
+}
+
+.region-budget {
+  margin-top: 12px;
+}
+
+#region-metrics {
+  display: block;
+  font-size: 11.5px;
+  color: #5d747c;
+  background: #e4ecec;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+
+.region-timings {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #4f6870;
+}
+
+.region-timings summary {
+  cursor: pointer;
+}
+
+.region-timings ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 760px) {
+  .region-body {
+    flex-direction: column;
+  }
+}

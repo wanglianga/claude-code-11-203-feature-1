@@ -143,6 +143,8 @@ const INIT_HOOK = () => {
   const ipd = CanvasRenderingContext2D.prototype.putImageData;
   CanvasRenderingContext2D.prototype.putImageData = function (image, ...rest) {
     try {
+      // 温区复核底图（#region-base）属于另一个入口、按题面另计；本脚本只核对对照入口的逐格提交。
+      if (this && this.canvas && this.canvas.id === 'region-base') return ipd.call(this, image, ...rest);
       const cells = image.width * image.height;
       record('putImageData', cells, image.data ? image.data.byteLength : cells * 4);
     } catch { /* noop */ }
@@ -249,6 +251,20 @@ async function newSession(name, { rapid }) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); // 四倍 CPU 降速
   await page.goto(BASE + '/', { waitUntil: 'load' });
   await page.waitForFunction(() => document.querySelector('main')?.dataset.ready === 'true', null, { timeout: 20000 });
+  // 根入口随 .env 可能是温区复核；本脚本核对对照入口，若未在对照模式则点标签进入。
+  const ensureCompare = async () => {
+    const mode = await page.evaluate(() => document.querySelector('main')?.dataset.appMode);
+    if (mode !== 'compare') {
+      await page.click('#tab-compare');
+      await page.waitForFunction(() => document.querySelector('main')?.dataset.appMode === 'compare', null, { timeout: 5000 });
+    }
+    await page.waitForFunction(() => window.__THERMAL__?.getState().renderedKey !== '', null, { timeout: 10000 });
+  };
+  await ensureCompare();
+  // 对照入口的开场选择为 左上 / 40–80：确保刚进入对照模式时就是该开场（不沿用温区复核状态）。
+  await page.selectOption('#view', '0');
+  await page.selectOption('#range', '0');
+  await page.waitForFunction(() => document.querySelector('main')?.dataset.renderedKey === 'left|r4080', null, { timeout: 5000 });
   await page.evaluate(INSTALL_FRAME_LOGGER);
   await page.waitForTimeout(150);
 
@@ -609,6 +625,7 @@ async function newSession(name, { rapid }) {
     // ---------- 重开核对 ----------
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('main')?.dataset.ready === 'true', null, { timeout: 20000 });
+    await ensureCompare();
     await sleep(250);
     const reopenedCount = await page.locator('#saved-records li[data-record-id]').count();
     const reopenedRecord = await page.locator('#saved-records li').first().getAttribute('data-record');
